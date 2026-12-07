@@ -43,6 +43,13 @@ npm install
 npm run dev
 ```
 
+## Deploying
+
+The Vercel project is linked to this repository. Every push to `main` deploys to
+production; pushes to other branches get preview deployments. Content (posts, updates,
+charts, crossings) lives in Supabase and needs no deploy: the site picks it up within
+a few minutes.
+
 ## Writing content
 
 The website only reads. Content is written by a daily research run (every day at 3:30am
