@@ -637,6 +637,20 @@ textarea:focus-visible {
 .tbox-latest {
   border-top: 1px solid var(--rule);
   padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+}
+/* Pinned to the bottom so the links line up across the boxes in a row */
+.tbox-more {
+  margin-top: auto;
+  padding-top: 14px;
+  align-self: flex-start;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.tbox-more:hover {
+  text-decoration: underline;
 }
 .tbox-sub {
   margin: 0 0 8px;
@@ -685,6 +699,71 @@ textarea:focus-visible {
   margin: 0;
   font-size: 13px;
   color: var(--muted);
+}
+
+/* All updates in one area (/updates/[area]) */
+.area-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.area-title .ico {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.area-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+.area-tab {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--soft);
+  text-decoration: none;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: #fff;
+}
+.area-tab:hover {
+  color: var(--ink);
+  border-color: #c9d9d9;
+}
+.area-tab[aria-current="page"] {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.upd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 860px;
+}
+.upd {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+}
+.upd:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.upd-date {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.upd-headline {
+  margin: 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--ink);
 }
 
 /* Mini charts: one series, columns grow from one baseline, 4px rounded data end */

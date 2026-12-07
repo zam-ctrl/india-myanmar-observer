@@ -114,7 +114,7 @@ function validate(draft) {
     const at = `updates[${i}]`;
     if (!AREAS.includes(u.area)) err(at, `area must be one of ${AREAS.join(", ")}`);
     if (!DATE.test(u.date ?? "")) err(at, "date must be YYYY-MM-DD");
-    if (typeof u.headline !== "string" || u.headline.length < 10 || u.headline.length > 240) err(at, "headline must be 10–240 characters");
+    if (typeof u.headline !== "string" || u.headline.length < 10 || u.headline.length > 90) err(at, "headline must be 10–90 characters (aim for about 65)");
     if (!u.source_name || !isUrl(u.source_url)) err(at, "needs source_name and an http(s) source_url");
   }
 

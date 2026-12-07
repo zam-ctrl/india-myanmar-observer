@@ -34,7 +34,7 @@ export default function About() {
 
       <h2 id="charts">The charts on the home page</h2>
       <p>
-        Each topic area has one key figure and a small chart. The political, military and economic
+        Each topic area has one key figure and a small chart. The diplomatic, military and economic
         charts count documented contacts and agreements between the governments of India and
         Myanmar since February 2021, taken from a source-by-source review of official records and
         media reports (India–Myanmar Engagement Report, December 2026). Each record links to its

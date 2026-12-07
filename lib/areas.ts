@@ -5,8 +5,8 @@
 export const AREAS = [
   {
     key: "political",
-    name: "Political and Development",
-    description: "Official contacts, diplomacy, aid and development projects",
+    name: "Diplomatic Engagement",
+    description: "Official contacts and diplomacy, aid and development projects",
     bg: "#ECE7F3",
     fg: "#4A3A6B",
   },

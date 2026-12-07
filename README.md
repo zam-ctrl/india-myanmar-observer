@@ -93,14 +93,14 @@ Area keys and names:
 
 | Key | Name |
 | --- | --- |
-| `political` | Political and Development |
+| `political` | Diplomatic Engagement |
 | `security` | Military and Security |
 | `economy` | Economic and Trade |
 | `illicit` | Drugs and Illicit Activities |
 | `refugees` | Refugees and IDPs |
 
 Posts from before December 2026 used `border-trade`, `connectivity` and `policy`; the site
-shows them under Economic and Trade, Economic and Trade, and Political and Development.
+shows them under Economic and Trade, Economic and Trade, and Diplomatic Engagement.
 
 `highlights` (up to three lines) fills the "At a glance" box.
 
@@ -109,7 +109,9 @@ shows them under Economic and Trade, Economic and Trade, and Political and Devel
 The five boxes at the top of the home page read two tables:
 
 - `updates`: one row per news update (`area`, `date`, `headline`, `source_name`,
-  `source_url`, `single_source`, `analysis`). Each box shows the latest three.
+  `source_url`, `single_source`, `analysis`). Each box shows the latest three, with a
+  "See more" link to `/updates/<area>`, which lists every update in that area. Keep
+  headlines to one short line: about 65 characters, 90 at most (`publish.mjs` checks).
 - `topic_charts`: one row per area with the headline figure (`value`, `value_label`) and
   the chart (`kind` = `columns` for a series over time or `bars` for named places, `title`,
   `unit`, `points` = `[{"label": "2021", "value": 4}]`, `source_name`, `source_url`).

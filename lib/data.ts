@@ -188,3 +188,14 @@ export async function getLatestUpdates(): Promise<Update[]> {
   );
   return rows.map((r) => ({ ...r, area: normaliseArea(r.area) }));
 }
+
+// Every update in one topic area, newest first (the "See more" page).
+export async function getAreaUpdates(area: string): Promise<Update[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("topics");
+  const rows = await query<Update>(
+    `updates?select=area,date,headline,source_name,source_url,single_source,analysis&area=eq.${encodeURIComponent(area)}&lang=eq.${LANG}&published=eq.true&order=date.desc,created_at.desc&limit=300`,
+  );
+  return rows;
+}

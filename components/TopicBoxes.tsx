@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AREAS } from "@/lib/areas";
 import { getLatestUpdates, getTopicCharts, type Update } from "@/lib/data";
 import { dayMonth, safeUrl } from "@/lib/format";
@@ -89,11 +90,17 @@ export async function TopicBoxes() {
               <div className="tbox-latest">
                 <h4 className="tbox-sub">Latest updates</h4>
                 {latest.length > 0 ? (
-                  <ol className="tbox-updates">
-                    {latest.map((u, i) => (
-                      <UpdateItem key={`${u.date}-${i}`} u={u} />
-                    ))}
-                  </ol>
+                  <>
+                    <ol className="tbox-updates">
+                      {latest.map((u, i) => (
+                        <UpdateItem key={`${u.date}-${i}`} u={u} />
+                      ))}
+                    </ol>
+                    <Link href={`/updates/${area.key}`} className="tbox-more">
+                      See more<span className="sr-only"> {area.name} updates</span>{" "}
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  </>
                 ) : (
                   <p className="tbox-none">No updates yet.</p>
                 )}
