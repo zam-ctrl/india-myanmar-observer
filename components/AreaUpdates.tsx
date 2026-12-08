@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AREAS, findArea } from "@/lib/areas";
-import { getAreaUpdates } from "@/lib/data";
+import { getAreaUpdates, getTopicCharts } from "@/lib/data";
 import { longDate, safeUrl } from "@/lib/format";
+import { MiniChart } from "./MiniChart";
 import { TopicIcon } from "./TopicIcon";
 
 // All updates in one topic area, newest first: the page behind each box's "See more" link.
@@ -10,7 +11,9 @@ export async function AreaUpdates({ params }: { params: Promise<{ area: string }
   const { area: key } = await params;
   const area = findArea(key);
   if (!area || area.key !== key) notFound();
-  const updates = await getAreaUpdates(area.key);
+  const [updates, charts] = await Promise.all([getAreaUpdates(area.key), getTopicCharts()]);
+  const chart = charts.find((c) => c.area === area.key);
+  const chartHref = safeUrl(chart?.source_url ?? undefined);
 
   return (
     <section aria-labelledby="area-h">
@@ -24,7 +27,7 @@ export async function AreaUpdates({ params }: { params: Promise<{ area: string }
         {area.name}
       </h1>
       <p className="lead">
-        {area.description}. All updates, newest first; each links to its original source.
+        {area.description}. Updates are listed newest first; each links to its original source.
       </p>
 
       <nav aria-label="Topic areas" className="area-tabs">
@@ -40,6 +43,32 @@ export async function AreaUpdates({ params }: { params: Promise<{ area: string }
         ))}
       </nav>
 
+      {chart ? (
+        <div className="card area-figure">
+          <div className="tbox-stat">
+            <span className="tbox-value">{chart.value}</span>
+            <span className="tbox-vlabel">{chart.value_label}</span>
+          </div>
+          <MiniChart chart={chart} color={area.fg} />
+          <p className="tbox-src">
+            {chart.note ? <>{chart.note} </> : null}
+            {chart.source_name ? (
+              <>
+                Source:{" "}
+                {chartHref ? (
+                  <a href={chartHref} rel="noopener noreferrer" target="_blank">
+                    {chart.source_name}
+                  </a>
+                ) : (
+                  chart.source_name
+                )}
+              </>
+            ) : null}
+          </p>
+        </div>
+      ) : null}
+
+      <h2 className="area-sub">All updates</h2>
       {updates.length === 0 ? (
         <p className="empty" style={{ maxWidth: 860 }}>
           No updates in this area yet.

@@ -5,32 +5,35 @@ import { dayMonth, safeUrl } from "@/lib/format";
 import { MiniChart } from "./MiniChart";
 import { TopicIcon } from "./TopicIcon";
 
-const PER_AREA = 3;
+// Kept short on the home page; "See more" lists every update in the area.
+const PER_AREA = 1;
 
 function UpdateItem({ u }: { u: Update }) {
   const href = safeUrl(u.source_url ?? undefined);
   return (
     <li className="tbox-update">
-      <time dateTime={u.date} className="tbox-date">
-        {dayMonth(u.date)}
-      </time>
-      <span className="tbox-headline">{u.headline}</span>
       <span className="tbox-meta">
-        {href ? (
-          <a href={href} className="src" rel="noopener noreferrer" target="_blank">
-            {u.source_name || "Source"} ↗
-          </a>
-        ) : u.source_name ? (
-          <span className="muted">{u.source_name}</span>
-        ) : null}
+        <time dateTime={u.date} className="tbox-date">
+          {dayMonth(u.date)}
+        </time>
+        {u.source_name ? <span aria-hidden="true">·</span> : null}
+        {u.source_name ? <span className="tbox-outlet">{u.source_name}</span> : null}
         {u.single_source ? <span className="tag">Single source</span> : null}
         {u.analysis ? <span className="tag tag-analysis">Analysis</span> : null}
       </span>
+      {href ? (
+        <a href={href} className="tbox-headline" rel="noopener noreferrer" target="_blank" title={u.headline}>
+          {u.headline}
+          <span className="sr-only"> (opens the original report)</span>
+        </a>
+      ) : (
+        <span className="tbox-headline">{u.headline}</span>
+      )}
     </li>
   );
 }
 
-// The five topic areas side by side: a headline figure, a small chart and the latest three updates.
+// The five topic areas side by side: a headline figure, a small chart and the latest update, with "See more" for the rest.
 export async function TopicBoxes() {
   const [charts, updates] = await Promise.all([getTopicCharts(), getLatestUpdates()]);
 
@@ -41,7 +44,7 @@ export async function TopicBoxes() {
           Five areas we follow
         </h2>
         <span className="muted" style={{ fontSize: 14 }}>
-          A key figure and the latest three updates in each area
+          A key figure and the latest news in each area
         </span>
       </div>
       <div className="tboxes">
@@ -68,7 +71,6 @@ export async function TopicBoxes() {
                   </div>
                   <MiniChart chart={chart} color={area.fg} />
                   <p className="tbox-src">
-                    {chart.note ? <>{chart.note} </> : null}
                     {chart.source_name ? (
                       <>
                         Source:{" "}
@@ -88,7 +90,7 @@ export async function TopicBoxes() {
               )}
 
               <div className="tbox-latest">
-                <h4 className="tbox-sub">Latest updates</h4>
+                <h4 className="tbox-sub">Latest</h4>
                 {latest.length > 0 ? (
                   <>
                     <ol className="tbox-updates">

@@ -109,7 +109,7 @@ shows them under Economic and Trade, Economic and Trade, and Diplomatic Engageme
 The five boxes at the top of the home page read two tables:
 
 - `updates`: one row per news update (`area`, `date`, `headline`, `source_name`,
-  `source_url`, `single_source`, `analysis`). Each box shows the latest three, with a
+  `source_url`, `single_source`, `analysis`). Each box shows the latest one, with a
   "See more" link to `/updates/<area>`, which lists every update in that area. Keep
   headlines to one short line: about 65 characters, 90 at most (`publish.mjs` checks).
 - `topic_charts`: one row per area with the headline figure (`value`, `value_label`) and

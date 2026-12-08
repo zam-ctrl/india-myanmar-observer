@@ -184,7 +184,7 @@ export async function getLatestUpdates(): Promise<Update[]> {
   cacheLife("minutes");
   cacheTag("topics");
   const rows = await query<Update>(
-    `updates?select=area,date,headline,source_name,source_url,single_source,analysis&lang=eq.${LANG}&published=eq.true&order=date.desc,created_at.desc&limit=100`,
+    `updates?select=area,date,headline,source_name,source_url,single_source,analysis&lang=eq.${LANG}&published=eq.true&order=date.desc,created_at.desc,headline.asc&limit=100`,
   );
   return rows.map((r) => ({ ...r, area: normaliseArea(r.area) }));
 }
@@ -195,7 +195,7 @@ export async function getAreaUpdates(area: string): Promise<Update[]> {
   cacheLife("minutes");
   cacheTag("topics");
   const rows = await query<Update>(
-    `updates?select=area,date,headline,source_name,source_url,single_source,analysis&area=eq.${encodeURIComponent(area)}&lang=eq.${LANG}&published=eq.true&order=date.desc,created_at.desc&limit=300`,
+    `updates?select=area,date,headline,source_name,source_url,single_source,analysis&area=eq.${encodeURIComponent(area)}&lang=eq.${LANG}&published=eq.true&order=date.desc,created_at.desc,headline.asc&limit=300`,
   );
   return rows;
 }
