@@ -16,7 +16,7 @@ export async function CrossingsBoard() {
     <section className="card" aria-labelledby="board-h">
       <span className="eyebrow">Status board</span>
       <h2 id="board-h" className="serif board-title">
-        Border crossings
+        Active Border Crossings
       </h2>
       <p className="board-intro">
         Along the border from north to south. Each status shows the date and source of its last

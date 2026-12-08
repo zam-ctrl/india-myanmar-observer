@@ -18,10 +18,12 @@ This repository is public. Never commit keys, passwords or private notes.
 
 | Path | What it shows |
 | --- | --- |
-| `/` | Five topic boxes (key figure, small chart, latest three updates), latest daily summary, border crossings board, latest weekly issue |
+| `/` | Five topic boxes (key figure, small chart; press one to open a larger chart and its latest three updates), the three latest items of the daily summary, the Active Border Crossings board, latest weekly issue |
+| `/updates/<area>` | Every update in one topic area, newest first ("See more for latest") |
+| `/reports` | Longer research, newest first, with key figures and sourced findings |
 | `/daily`, `/daily/YYYY-MM-DD` | All daily summaries, and one day in full with sources |
 | `/weekly`, `/weekly/YYYY-MM-DD` | Weekly issues |
-| `/about` | Purpose, editorial rules, AI-pilot label |
+| `/about` | Purpose, editorial rules, AI-pilot label (linked from the footer) |
 | `/feedback` | "Suggest or correct" form (stored privately) |
 
 ## Set up
@@ -30,8 +32,9 @@ This repository is public. Never commit keys, passwords or private notes.
    Supabase, which also sets the environment variables).
 2. In Supabase, open **SQL Editor** and run, in order:
    [`supabase/schema.sql`](supabase/schema.sql),
-   [`supabase/seed-2026-12-07.sql`](supabase/seed-2026-12-07.sql) and
-   [`supabase/seed-topics.sql`](supabase/seed-topics.sql). All three are safe to re-run.
+   [`supabase/seed-2026-12-07.sql`](supabase/seed-2026-12-07.sql),
+   [`supabase/seed-topics.sql`](supabase/seed-topics.sql) and
+   [`supabase/seed-reports.sql`](supabase/seed-reports.sql). All are safe to re-run.
 3. Copy `.env.example` to `.env.local` and fill in `SUPABASE_URL` and
    `SUPABASE_PUBLISHABLE_KEY` (Supabase → Project Settings → API Keys). The site also
    accepts the names Vercel's Supabase integration sets (`SUPABASE_ANON_KEY` and the
@@ -109,12 +112,25 @@ shows them under Economic and Trade, Economic and Trade, and Diplomatic Engageme
 The five boxes at the top of the home page read two tables:
 
 - `updates`: one row per news update (`area`, `date`, `headline`, `source_name`,
-  `source_url`, `single_source`, `analysis`). Each box shows the latest one, with a
-  "See more" link to `/updates/<area>`, which lists every update in that area. Keep
-  headlines to one short line: about 65 characters, 90 at most (`publish.mjs` checks).
+  `source_url`, `single_source`, `analysis`). The boxes show no news themselves: pressing
+  a box opens a larger view with the latest three, and "See more for latest" leads to
+  `/updates/<area>`, which lists every update in that area. Keep headlines to one short
+  line: about 65 characters, 90 at most (`publish.mjs` checks). `single_source` is kept in
+  the data but not shown on the site.
 - `topic_charts`: one row per area with the headline figure (`value`, `value_label`) and
   the chart (`kind` = `columns` for a series over time or `bars` for named places, `title`,
   `unit`, `points` = `[{"label": "2021", "value": 4}]`, `source_name`, `source_url`).
+
+### Reports
+
+`reports` holds the longer research listed on `/reports`: one row per report (`slug`,
+`title`, `published_on`, `summary`, `findings`, `figures`, `chart`, `method`, `links`). Each
+finding carries its own source link. Add or edit a report with an `insert … on conflict`
+like those in [`supabase/seed-reports.sql`](supabase/seed-reports.sql); the page picks it
+up within a few minutes. A chart sourced from a report can link to
+`https://indiamyanmarobserver.org/reports#<slug>`.
+
+### Crossings board
 
 The crossings board runs north to south by `sort` (1 = northernmost).
 A crossing status change is an update to `crossings` (`status`, `checked_on`,
@@ -131,6 +147,6 @@ English now; Myanmar and Hindi later. `posts`, `updates` and `topic_charts` alre
 ## Editorial rules
 
 Neutral tone · link every item to its source · never invent numbers · label who makes
-each claim and mark single-source items · name armed groups as the source does ·
+each claim · name armed groups as the source does ·
 town level only, never exact locations · no personal names · never colour alone ·
 newest first · dated corrections.

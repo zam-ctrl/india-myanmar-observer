@@ -1,22 +1,23 @@
 -- Topic boxes on the home page: one chart per area and the latest updates.
 -- Researched 7 December 2026. Chart counts for the political, military and economic areas
--- come from the India–Myanmar Engagement Report (Dec 2026); every update links to its source.
+-- come from the India–Myanmar Engagement Report (Dec 2026, see seed-reports.sql); every
+-- update links to its source.
 -- Run in the Supabase SQL Editor AFTER schema.sql. Safe to re-run.
 
 insert into public.topic_charts (area, kind, title, unit, points, value, value_label, note, source_name, source_url, updated_on)
-values ('political', 'columns', 'Contacts recorded per year', 'records', $json$[{"label": "2021", "value": 4}, {"label": "2022", "value": 9}, {"label": "2023", "value": 9}, {"label": "2024", "value": 10}, {"label": "2025", "value": 13}, {"label": "2026", "value": 28, "note": "to November"}]$json$::jsonb, '28', 'contacts in 2026 (to Nov), up from 4 in 2021', 'India''s contacts with Myanmar''s military government.', 'India–Myanmar Engagement Report, Dec 2026', null, '2026-12-01')
+values ('political', 'columns', 'Engagement records per year', 'records', $json$[{"label": "2021", "value": 4, "note": "from February"}, {"label": "2022", "value": 9}, {"label": "2023", "value": 9}, {"label": "2024", "value": 10}, {"label": "2025", "value": 13}, {"label": "2026", "value": 28, "note": "to November"}]$json$::jsonb, '28', 'engagement records in 2026 (to Nov); 73 since Feb 2021', 'Direct contacts rose from 3 in 2021 to 24 in 2026, and the most senior Indian contact from Foreign Secretary to Prime Minister.', 'India–Myanmar Engagement Report, Dec 2026', 'https://indiamyanmarobserver.org/reports#india-engagement-2021-2026', '2026-12-01')
 on conflict (area, lang) do update set kind = excluded.kind, title = excluded.title, unit = excluded.unit, points = excluded.points,
   value = excluded.value, value_label = excluded.value_label, note = excluded.note, source_name = excluded.source_name,
   source_url = excluded.source_url, updated_on = excluded.updated_on;
 
 insert into public.topic_charts (area, kind, title, unit, points, value, value_label, note, source_name, source_url, updated_on)
-values ('security', 'columns', 'Engagements recorded per year', 'records', $json$[{"label": "2021", "value": 7}, {"label": "2022", "value": 3}, {"label": "2023", "value": 13}, {"label": "2024", "value": 17}, {"label": "2025", "value": 11}, {"label": "2026", "value": 18, "note": "to November"}]$json$::jsonb, '18', 'engagements in 2026 (to Nov), the most in any year', 'Talks, exercises, arms transfers, border cooperation.', 'India–Myanmar Engagement Report, Dec 2026', null, '2026-12-01')
+values ('security', 'columns', 'Engagement records per year', 'records', $json$[{"label": "2021", "value": 7, "note": "from February"}, {"label": "2022", "value": 3}, {"label": "2023", "value": 13}, {"label": "2024", "value": 17}, {"label": "2025", "value": 11}, {"label": "2026", "value": 18, "note": "to November"}]$json$::jsonb, '18', 'engagement records in 2026 (to Nov); 69 since Feb 2021', 'Military-to-military contact rose from 1 a year in 2021–22 to 13 in 2026; arms or equipment transfers are documented every year.', 'India–Myanmar Engagement Report, Dec 2026', 'https://indiamyanmarobserver.org/reports#india-engagement-2021-2026', '2026-12-01')
 on conflict (area, lang) do update set kind = excluded.kind, title = excluded.title, unit = excluded.unit, points = excluded.points,
   value = excluded.value, value_label = excluded.value_label, note = excluded.note, source_name = excluded.source_name,
   source_url = excluded.source_url, updated_on = excluded.updated_on;
 
 insert into public.topic_charts (area, kind, title, unit, points, value, value_label, note, source_name, source_url, updated_on)
-values ('economy', 'columns', 'Engagements recorded per year, incl. trade and training', 'records', $json$[{"label": "2021", "value": 3}, {"label": "2022", "value": 5}, {"label": "2023", "value": 4}, {"label": "2024", "value": 16}, {"label": "2025", "value": 26}, {"label": "2026", "value": 42, "note": "to November"}]$json$::jsonb, '42', 'engagements in 2026 (to Nov), mostly grants and training', 'Trade: US$1.96bn in FY2025-26 (provisional), down from US$2.15bn (DGCI&S).', 'India–Myanmar Engagement Report, Dec 2026', null, '2026-12-01')
+values ('economy', 'columns', 'Engagement records per year, incl. trade and training', 'records', $json$[{"label": "2021", "value": 3, "note": "from February"}, {"label": "2022", "value": 5}, {"label": "2023", "value": 4}, {"label": "2024", "value": 16}, {"label": "2025", "value": 26}, {"label": "2026", "value": 42, "note": "to November"}]$json$::jsonb, '42', 'engagement records in 2026 (to Nov); 96 since Feb 2021', 'Grants (37) and training (25) are over half. Trade: US$1.96bn in FY2025-26 (provisional), down 8.9% from US$2.15bn (DGCI&S).', 'India–Myanmar Engagement Report, Dec 2026', 'https://indiamyanmarobserver.org/reports#india-engagement-2021-2026', '2026-12-01')
 on conflict (area, lang) do update set kind = excluded.kind, title = excluded.title, unit = excluded.unit, points = excluded.points,
   value = excluded.value, value_label = excluded.value_label, note = excluded.note, source_name = excluded.source_name,
   source_url = excluded.source_url, updated_on = excluded.updated_on;

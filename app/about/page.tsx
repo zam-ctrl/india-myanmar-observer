@@ -34,11 +34,13 @@ export default function About() {
 
       <h2 id="charts">The charts on the home page</h2>
       <p>
-        Each topic area has one key figure and a small chart. The diplomatic, military and economic
-        charts count documented contacts and agreements between the governments of India and
-        Myanmar since February 2021, taken from a source-by-source review of official records and
-        media reports (India–Myanmar Engagement Report, December 2026). Each record links to its
-        source; the counts show what is documented in open sources, not a full census. The drugs
+        Each topic area has one key figure and a small chart; press an area to open a larger
+        chart and its latest news. The diplomatic, military and economic charts count documented
+        engagement between the Government of India and Myanmar&apos;s military regime since
+        February 2021, from a source-by-source review of official records and media reports
+        (see <Link href="/reports#india-engagement-2021-2026">Reports</Link>). A record counts only
+        when a Myanmar regime body took part; India&apos;s own statements and decisions are not
+        counted. The counts show what is documented in open sources, not a full census. The drugs
         chart shows seizures reported near the border, and the displacement chart uses UNHCR
         figures. Every chart names its source and date.
       </p>
@@ -50,7 +52,7 @@ export default function About() {
         <li>We never invent or estimate numbers. A figure appears only with its source and date.</li>
         <li>
           Claims are labelled by who made them, such as the military, an armed group or Indian
-          officials. Items from a single source are marked <em>Single source</em>.
+          officials.
         </li>
         <li>Armed groups are named as the source names them.</li>
         <li>Places are shown at town or township level only, never exact locations.</li>

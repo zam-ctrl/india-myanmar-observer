@@ -38,3 +38,14 @@ export function safeUrl(url: string | null | undefined): string | null {
     return null;
   }
 }
+
+// Links to this site's own pages (for example a chart sourced from a report on /reports)
+// open in the same tab; this returns the path, or null for any other site.
+const SITE_HOSTS = new Set(["indiamyanmarobserver.org", "www.indiamyanmarobserver.org"]);
+
+export function sitePath(url: string | null | undefined): string | null {
+  const safe = safeUrl(url);
+  if (!safe) return null;
+  const u = new URL(safe);
+  return SITE_HOSTS.has(u.hostname) ? `${u.pathname}${u.search}${u.hash}` : null;
+}

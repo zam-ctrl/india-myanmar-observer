@@ -10,27 +10,30 @@ function fmt(n: number): string {
 }
 
 function DataTable({ chart }: { chart: TopicChart }) {
+  // A table will not shrink to the 1px of .sr-only, so the wrapper is what gets hidden and clipped.
   return (
-    <table className="sr-only">
-      <caption>{chart.title}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{chart.kind === "bars" ? "Place" : "Period"}</th>
-          <th scope="col">{chart.unit ? `Value (${chart.unit})` : "Value"}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {chart.points.map((p) => (
-          <tr key={p.label}>
-            <th scope="row">{p.label}</th>
-            <td>
-              {fmt(p.value)}
-              {p.note ? ` (${p.note})` : ""}
-            </td>
+    <div className="sr-only">
+      <table>
+        <caption>{chart.title}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{chart.kind === "bars" ? "Place" : "Period"}</th>
+            <th scope="col">{chart.unit ? `Value (${chart.unit})` : "Value"}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {chart.points.map((p) => (
+            <tr key={p.label}>
+              <th scope="row">{p.label}</th>
+              <td>
+                {fmt(p.value)}
+                {p.note ? ` (${p.note})` : ""}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

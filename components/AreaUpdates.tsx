@@ -4,6 +4,7 @@ import { AREAS, findArea } from "@/lib/areas";
 import { getAreaUpdates, getTopicCharts } from "@/lib/data";
 import { longDate, safeUrl } from "@/lib/format";
 import { MiniChart } from "./MiniChart";
+import { SourceLink } from "./SourceLink";
 import { TopicIcon } from "./TopicIcon";
 
 // All updates in one topic area, newest first: the page behind each box's "See more" link.
@@ -13,7 +14,6 @@ export async function AreaUpdates({ params }: { params: Promise<{ area: string }
   if (!area || area.key !== key) notFound();
   const [updates, charts] = await Promise.all([getAreaUpdates(area.key), getTopicCharts()]);
   const chart = charts.find((c) => c.area === area.key);
-  const chartHref = safeUrl(chart?.source_url ?? undefined);
 
   return (
     <section aria-labelledby="area-h">
@@ -54,14 +54,7 @@ export async function AreaUpdates({ params }: { params: Promise<{ area: string }
             {chart.note ? <>{chart.note} </> : null}
             {chart.source_name ? (
               <>
-                Source:{" "}
-                {chartHref ? (
-                  <a href={chartHref} rel="noopener noreferrer" target="_blank">
-                    {chart.source_name}
-                  </a>
-                ) : (
-                  chart.source_name
-                )}
+                Source: <SourceLink name={chart.source_name} url={chart.source_url} />
               </>
             ) : null}
           </p>
@@ -91,7 +84,6 @@ export async function AreaUpdates({ params }: { params: Promise<{ area: string }
                   ) : u.source_name ? (
                     <span className="muted">{u.source_name}</span>
                   ) : null}
-                  {u.single_source ? <span className="tag">Single source</span> : null}
                   {u.analysis ? <span className="tag tag-analysis">Analysis</span> : null}
                 </span>
               </li>

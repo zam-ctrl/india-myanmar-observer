@@ -178,6 +178,32 @@ create trigger crossings_history after update on public.crossings
   for each row execute function public.log_crossing_change();
 
 -- ---------------------------------------------------------------------------
+-- reports: longer research listed on /reports, newest first
+--   findings: [{ "area": "political", "text": "...", "source": "PIB", "url": "https://..." }]
+--   figures:  [{ "value": "238", "label": "engagement records" }]
+--   chart:    { "title": "...", "unit": "records", "points": [{ "label": "2021", "value": 14 }] }
+--   links:    [{ "name": "Full report (PDF)", "url": "https://..." }]
+-- ---------------------------------------------------------------------------
+create table if not exists public.reports (
+  slug          text not null check (slug ~ '^[a-z0-9-]{3,80}$'),
+  lang          text not null default 'en' check (lang in ('en', 'my', 'hi')),
+  title         text not null check (char_length(title) <= 200),
+  subtitle      text check (char_length(subtitle) <= 300),
+  publisher     text check (char_length(publisher) <= 160),
+  published_on  date not null,
+  period        text check (char_length(period) <= 80),
+  summary       text not null check (char_length(summary) <= 1200),
+  findings      jsonb not null default '[]'::jsonb check (jsonb_typeof(findings) = 'array'),
+  figures       jsonb not null default '[]'::jsonb check (jsonb_typeof(figures) = 'array'),
+  chart         jsonb,
+  method        text check (char_length(method) <= 600),
+  links         jsonb not null default '[]'::jsonb check (jsonb_typeof(links) = 'array'),
+  published     boolean not null default true,
+  updated_at    timestamptz not null default now(),
+  primary key (slug, lang)
+);
+
+-- ---------------------------------------------------------------------------
 -- Row-level security and grants
 -- ---------------------------------------------------------------------------
 alter table public.posts            enable row level security;
@@ -186,12 +212,13 @@ alter table public.crossing_history enable row level security;
 alter table public.feedback         enable row level security;
 alter table public.topic_charts     enable row level security;
 alter table public.updates          enable row level security;
+alter table public.reports          enable row level security;
 
 revoke all on public.posts, public.crossings, public.crossing_history, public.feedback,
-  public.topic_charts, public.updates
+  public.topic_charts, public.updates, public.reports
   from anon, authenticated;
 grant select on public.posts, public.crossings, public.crossing_history,
-  public.topic_charts, public.updates to anon, authenticated;
+  public.topic_charts, public.updates, public.reports to anon, authenticated;
 grant insert on public.feedback to anon, authenticated;
 
 drop policy if exists "read published posts" on public.posts;
@@ -212,6 +239,10 @@ create policy "read topic charts" on public.topic_charts
 
 drop policy if exists "read published updates" on public.updates;
 create policy "read published updates" on public.updates
+  for select to anon, authenticated using (published);
+
+drop policy if exists "read published reports" on public.reports;
+create policy "read published reports" on public.reports
   for select to anon, authenticated using (published);
 
 drop policy if exists "send feedback" on public.feedback;

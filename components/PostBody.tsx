@@ -34,7 +34,7 @@ export function PostSections({ post }: { post: Post }) {
             return (
               <div key={i}>
                 <p className="item">{item.text}</p>
-                {href || item.source || item.single_source || item.analysis || item.date ? (
+                {href || item.source || item.analysis || item.date ? (
                   <div className="item-meta">
                     {href ? (
                       <a href={href} className="src" rel="noopener noreferrer" target="_blank">
@@ -44,7 +44,6 @@ export function PostSections({ post }: { post: Post }) {
                       <span className="muted">{item.source}</span>
                     ) : null}
                     {item.date ? <span className="muted">{dayMonth(item.date)}</span> : null}
-                    {item.single_source ? <span className="tag">Single source</span> : null}
                     {item.analysis ? <span className="tag tag-analysis">Analysis</span> : null}
                   </div>
                 ) : null}
@@ -53,6 +52,44 @@ export function PostSections({ post }: { post: Post }) {
           })}
         </div>
       ))}
+    </div>
+  );
+}
+
+// The most recent items of a post, newest first, for the home page. Items without their
+// own date take the post's date; items from the same day keep the post's order.
+export function LatestItems({ post, limit = 3 }: { post: Post; limit?: number }) {
+  const items = post.sections
+    .flatMap((s) => s.items.map((item) => ({ area: s.area, item })))
+    .map((x, order) => ({ ...x, order, date: (x.item.date ?? post.date).slice(0, 10) }))
+    .sort((a, b) => (a.date === b.date ? a.order - b.order : a.date < b.date ? 1 : -1))
+    .slice(0, limit);
+  if (items.length === 0) return <p className="empty">No items in this summary.</p>;
+  return (
+    <div className="latest">
+      <h3 className="eyebrow latest-h">Latest news</h3>
+      <ol className="latest-list">
+        {items.map(({ area, item }, i) => {
+          const href = safeUrl(item.url);
+          return (
+            <li key={i} className="latest-item">
+              <TopicChip area={area} />
+              <p className="item">{item.text}</p>
+              <div className="item-meta">
+                {href ? (
+                  <a href={href} className="src" rel="noopener noreferrer" target="_blank">
+                    {item.source || "Source"} ↗
+                  </a>
+                ) : item.source ? (
+                  <span className="muted">{item.source}</span>
+                ) : null}
+                {item.date ? <span className="muted">{dayMonth(item.date)}</span> : null}
+                {item.analysis ? <span className="tag tag-analysis">Analysis</span> : null}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

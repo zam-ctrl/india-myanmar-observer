@@ -59,7 +59,25 @@ export type TopicChart = {
   updated_on: string | null;
 };
 
-// A one-line news update in one topic area. The home page shows the latest three per area.
+// Longer research listed on /reports.
+export type ReportFinding = { area?: string; text: string; source?: string; url?: string };
+
+export type Report = {
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  publisher: string | null;
+  published_on: string; // YYYY-MM-DD
+  period: string | null;
+  summary: string;
+  findings: ReportFinding[];
+  figures: { value: string; label: string }[];
+  chart: { title: string; unit?: string | null; points: ChartPoint[] } | null;
+  method: string | null;
+  links: { name: string; url: string }[];
+};
+
+// A one-line news update in one topic area. The open view of each area shows the latest three.
 export type Update = {
   area: string;
   date: string; // YYYY-MM-DD the source published it
@@ -198,4 +216,28 @@ export async function getAreaUpdates(area: string): Promise<Update[]> {
     `updates?select=area,date,headline,source_name,source_url,single_source,analysis&area=eq.${encodeURIComponent(area)}&lang=eq.${LANG}&published=eq.true&order=date.desc,created_at.desc,headline.asc&limit=300`,
   );
   return rows;
+}
+
+// Reports, newest first.
+export async function getReports(): Promise<Report[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("reports");
+  const rows = await query<Report>(
+    `reports?select=slug,title,subtitle,publisher,published_on,period,summary,findings,figures,chart,method,links&lang=eq.${LANG}&published=eq.true&order=published_on.desc`,
+  );
+  const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+  return rows.map((r) => ({
+    ...r,
+    findings: list<ReportFinding>(r.findings).filter((f) => f && typeof f.text === "string"),
+    figures: list<{ value: string; label: string }>(r.figures).filter((f) => f && f.value && f.label),
+    links: list<{ name: string; url: string }>(r.links).filter((l) => l && l.name && l.url),
+    chart:
+      r.chart && Array.isArray(r.chart.points)
+        ? {
+            ...r.chart,
+            points: r.chart.points.filter((p) => p && typeof p.label === "string" && Number.isFinite(p.value)),
+          }
+        : null,
+  }));
 }

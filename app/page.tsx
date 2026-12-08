@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getLatestPost } from "@/lib/data";
 import { longDate, shortDate } from "@/lib/format";
-import { Glance, PostSections } from "@/components/PostBody";
+import { LatestItems } from "@/components/PostBody";
 import { CrossingsBoard } from "@/components/CrossingsBoard";
 import { TopicBoxes } from "@/components/TopicBoxes";
 import { BandContours } from "@/components/Contours";
@@ -44,8 +44,7 @@ export default async function Home() {
                   {daily.summary}
                 </p>
               ) : null}
-              <Glance post={daily} />
-              <PostSections post={daily} />
+              <LatestItems post={daily} limit={3} />
             </>
           ) : (
             <>
@@ -65,7 +64,7 @@ export default async function Home() {
             </Link>
             {daily ? (
               <Link href={`/daily/${daily.date}`} className="btn">
-                This day&apos;s page and sources
+                Full summary and sources
               </Link>
             ) : null}
           </div>
