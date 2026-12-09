@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AREAS } from "@/lib/areas";
 import { getReports, type Report, type TopicChart } from "@/lib/data";
-import { longDate, safeUrl } from "@/lib/format";
+import { longDate, safeUrl, sitePath } from "@/lib/format";
 import { MiniChart } from "@/components/MiniChart";
 import { TopicChip } from "@/components/TopicIcon";
 
@@ -44,6 +44,59 @@ function Findings({ report }: { report: Report }) {
           </ul>
         </div>
       ))}
+    </div>
+  );
+}
+
+function DownloadIcon() {
+  return (
+    <svg className="btn-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+// Files on this site (/files/<name>, served from Supabase Storage): PDFs open in a new tab,
+// other files download. Other links open in a new tab.
+function ReportLinks({ report }: { report: Report }) {
+  const links = report.links
+    .map((l) => {
+      const path = sitePath(l.url);
+      const href = path ?? safeUrl(l.url);
+      if (!href) return null;
+      const file = path?.startsWith("/files/") ?? false;
+      return { name: l.name, href, file, pdf: file && /\.pdf$/i.test(path!) };
+    })
+    .filter((l): l is NonNullable<typeof l> => l !== null);
+  if (links.length === 0) return null;
+  const hasFiles = links.some((l) => l.file);
+  return (
+    <div className="report-links">
+      <h3 className="eyebrow report-h">{hasFiles ? "Download" : "Links"}</h3>
+      <div className="btn-row">
+        {links.map((l, i) => {
+          const cls = i === 0 ? "btn btn-primary" : "btn";
+          return l.file && !l.pdf ? (
+            <a key={i} href={l.href} className={cls} download>
+              <DownloadIcon />
+              {l.name}
+            </a>
+          ) : (
+            <a key={i} href={l.href} className={cls} rel="noopener noreferrer" target="_blank">
+              {l.file ? <DownloadIcon /> : null}
+              {l.name}
+              {l.pdf ? <span className="sr-only"> (opens in a new tab)</span> : null}
+            </a>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -111,18 +164,7 @@ function ReportCard({ report }: { report: Report }) {
         </p>
       ) : null}
 
-      {report.links.length > 0 ? (
-        <div className="btn-row" style={{ marginTop: 20 }}>
-          {report.links.map((l, i) => {
-            const href = safeUrl(l.url);
-            return href ? (
-              <a key={i} href={href} className={i === 0 ? "btn btn-primary" : "btn"} rel="noopener noreferrer" target="_blank">
-                {l.name}
-              </a>
-            ) : null;
-          })}
-        </div>
-      ) : null}
+      <ReportLinks report={report} />
     </article>
   );
 }

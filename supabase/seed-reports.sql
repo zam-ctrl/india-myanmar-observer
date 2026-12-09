@@ -35,7 +35,10 @@ values (
     {"label": "2026", "value": 88, "note": "to November"}
   ]}$json$::jsonb,
   'Counts show what is documented in open sources, not a full census. A record counts only when a Myanmar regime body took part or the item is joint by nature, such as a signed agreement or an exercise; India''s own statements and decisions are kept as context. Each visit or operation is counted once per area.',
-  '[]'::jsonb
+  $json$[
+    {"name": "Full report (PDF, 24 pages, 1.5 MB)", "url": "https://indiamyanmarobserver.org/files/india-myanmar-engagement-report-2021-2026.pdf"},
+    {"name": "Dataset (Excel, 390 rows, 214 KB)", "url": "https://indiamyanmarobserver.org/files/india-myanmar-engagement-dataset-2021-2026.xlsx"}
+  ]$json$::jsonb
 )
 on conflict (slug, lang) do update set title = excluded.title, subtitle = excluded.subtitle,
   publisher = excluded.publisher, published_on = excluded.published_on, period = excluded.period,

@@ -660,6 +660,13 @@ textarea:focus-visible {
   color: var(--muted);
   max-width: 80ch;
 }
+.report-links .btn-row {
+  margin-top: 10px;
+}
+.btn-icon {
+  flex: none;
+  margin: 0 8px 0 -4px;
+}
 @media (max-width: 760px) {
   .report {
     padding: 22px 20px;

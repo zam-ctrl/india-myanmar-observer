@@ -130,6 +130,14 @@ like those in [`supabase/seed-reports.sql`](supabase/seed-reports.sql); the page
 up within a few minutes. A chart sourced from a report can link to
 `https://indiamyanmarobserver.org/reports#<slug>`.
 
+Report files (PDFs, datasets) live in the public Supabase Storage bucket `reports` and are
+served from the site's own address: `/files/<name>` is rewritten to
+`<SUPABASE_URL>/storage/v1/object/public/reports/<name>` in
+[`next.config.ts`](next.config.ts). Upload a file to the bucket (Supabase → Storage →
+`reports`), then add it to the report's `links` as
+`{"name": "Full report (PDF, 1.5 MB)", "url": "https://indiamyanmarobserver.org/files/<name>"}`.
+The first link shows as the main button. PDFs open in a new tab; other files download.
+
 ### Crossings board
 
 The crossings board runs north to south by `sort` (1 = northernmost).
