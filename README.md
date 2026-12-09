@@ -55,8 +55,8 @@ a few minutes.
 
 ## Writing content
 
-The website only reads. Content is written by a daily research run (every day at 3:30am
-New York time, which is 2pm in India and 3pm in Myanmar) with the Supabase **secret** key.
+The website only reads. Content is written by a daily research run (every day at 9:00am
+New York time, which is 7:30pm in India and 8:30pm in Myanmar in winter) with the Supabase **secret** key.
 That key never goes into this repository, and the website never uses it.
 
 The run saves a JSON draft, checks it and publishes it with the script in `scripts/`:
