@@ -58,7 +58,9 @@ values (
   '[]'::jsonb,
   null,
   null,
-  '[]'::jsonb
+  $json$[
+    {"name": "Full report (PDF, 52 pages, 4.2 MB)", "url": "https://indiamyanmarobserver.org/files/adaptive-continuity-strategic-hedging-2026.pdf"}
+  ]$json$::jsonb
 )
 on conflict (slug, lang) do update set title = excluded.title, subtitle = excluded.subtitle,
   publisher = excluded.publisher, published_on = excluded.published_on, period = excluded.period,
