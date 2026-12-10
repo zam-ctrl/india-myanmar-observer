@@ -259,15 +259,17 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
   }
   function closed() {
     setOpen(null);
+    // The browser may report the pointer "entering" the card beneath as soon as the view
+    // closes, so drop any pending open and mark that card quiet straight away. (The dialog
+    // has already left the screen when its close event fires.)
+    cancelHover();
     const p = lastPoint.current;
     const fallback = openedBy.current;
     lastPoint.current = null;
     openedBy.current = null;
-    requestAnimationFrame(() => {
-      const el = p ? document.elementFromPoint(p.x, p.y)?.closest<HTMLElement>(".tbox") : null;
-      const idx = el ? cards.current.indexOf(el) : -1;
-      quiet.current = idx >= 0 ? idx : p ? null : fallback;
-    });
+    const el = p ? document.elementFromPoint(p.x, p.y)?.closest<HTMLElement>(".tbox") : null;
+    const idx = el ? cards.current.indexOf(el) : -1;
+    quiet.current = idx >= 0 ? idx : p ? null : fallback;
   }
   useEffect(() => cancelHover, []);
 
