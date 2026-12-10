@@ -1,16 +1,22 @@
 import { getCrossings } from "@/lib/data";
 import { safeUrl, shortDate } from "@/lib/format";
-import {
-  normaliseStatus,
-  StatusBadge,
-  StatusNode,
-  STATUS_KEY,
-  STATUS_LABELS,
-} from "./StatusBadge";
+import { CrossingsRoute, type RouteStop } from "./CrossingsRoute";
+import { normaliseStatus, StatusBadge, STATUS_KEY } from "./StatusBadge";
 
-// The crossings board, drawn as a route along the border from north to south.
+// The crossings board, drawn as a route along the border from north to south. The route
+// and its status key are interactive (CrossingsRoute); the data is prepared here.
 export async function CrossingsBoard() {
   const crossings = await getCrossings();
+  const stops: RouteStop[] = crossings.map((c) => ({
+    slug: c.slug,
+    name: c.name,
+    place: `${c.india_side} · ${c.myanmar_side}${c.kind ? ` · ${c.kind}` : ""}`,
+    status: normaliseStatus(c.status),
+    checked: c.checked_on ? shortDate(c.checked_on) : null,
+    sourceName: c.source_name,
+    sourceHref: safeUrl(c.source_url),
+    note: c.status_note,
+  }));
 
   return (
     <section className="card" aria-labelledby="board-h">
@@ -23,67 +29,21 @@ export async function CrossingsBoard() {
         check.
       </p>
 
-      {crossings.length === 0 ? (
-        <p className="empty">The crossings board will appear here once the database is connected.</p>
-      ) : (
+      {stops.length === 0 ? (
         <>
-          <div className="compass" aria-hidden="true">
-            North
-          </div>
-          <ol className="route" aria-label="Crossings from north to south">
-            {crossings.map((c) => {
-              const status = normaliseStatus(c.status);
-              const href = safeUrl(c.source_url);
-              return (
-                <li key={c.slug} className="stop">
-                  <StatusNode status={status} />
-                  <div className="stop-text">
-                    <div className="stop-name">{c.name}</div>
-                    <div className="small muted">
-                      {c.india_side} · {c.myanmar_side}
-                      {c.kind ? ` · ${c.kind}` : ""}
-                    </div>
-                    <div className={`stop-status tx-${status}`}>
-                      {STATUS_LABELS[status]}
-                      {status !== "unknown" && c.checked_on ? (
-                        <span className="muted" style={{ fontWeight: 400 }}>
-                          {" "}
-                          · {shortDate(c.checked_on)}
-                          {c.source_name ? (
-                            <>
-                              {" · "}
-                              {href ? (
-                                <a href={href} rel="noopener noreferrer" target="_blank">
-                                  {c.source_name}
-                                </a>
-                              ) : (
-                                c.source_name
-                              )}
-                            </>
-                          ) : null}
-                        </span>
-                      ) : null}
-                    </div>
-                    {c.status_note ? <div className="stop-note">{c.status_note}</div> : null}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-          <div className="compass compass-south" aria-hidden="true">
-            South
+          <p className="empty">The crossings board will appear here once the database is connected.</p>
+          <div className="status-key">
+            <div className="key-title">Status key</div>
+            <div className="key-badges">
+              {STATUS_KEY.map((s) => (
+                <StatusBadge key={s} status={s} />
+              ))}
+            </div>
           </div>
         </>
+      ) : (
+        <CrossingsRoute stops={stops} />
       )}
-
-      <div className="status-key">
-        <div className="key-title">Status key</div>
-        <div className="key-badges">
-          {STATUS_KEY.map((s) => (
-            <StatusBadge key={s} status={s} />
-          ))}
-        </div>
-      </div>
     </section>
   );
 }
