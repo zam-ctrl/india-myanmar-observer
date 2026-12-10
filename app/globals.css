@@ -83,22 +83,9 @@ textarea:focus-visible {
   top: -10px;
   pointer-events: none;
 }
-.topbar {
-  position: relative;
-  padding-top: 14px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.topbar strong {
-  color: var(--ink);
-}
 .mast-row {
   position: relative;
-  padding-top: 22px;
+  padding-top: 30px;
   padding-bottom: 26px;
   display: flex;
   flex-wrap: wrap;

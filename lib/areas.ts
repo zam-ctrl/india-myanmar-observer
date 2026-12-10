@@ -34,7 +34,7 @@ export const AREAS = [
   {
     key: "refugees",
     name: "Refugees and IDPs",
-    description: "Refugees in India, people displaced inside Myanmar",
+    description: "Myanmar nationals in India: refugees, new arrivals, detention and deportation",
     bg: "#F6EBDD",
     fg: "#9A5A16",
   },

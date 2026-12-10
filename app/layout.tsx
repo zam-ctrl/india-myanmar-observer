@@ -38,12 +38,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <header className="masthead">
           <MastheadContours />
-          <div className="wrap topbar">
-            <span>
-              <strong>AI-powered pilot</strong> · about 20–30% human review
-            </span>
-            <span>Every item links to its source · places shown at town level only</span>
-          </div>
           <div className="wrap mast-row">
             <Link href="/" className="brand">
               <span className="brand-name serif">India Myanmar Observer</span>
