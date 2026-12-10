@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { AREAS, type Area } from "@/lib/areas";
 import type { TopicChart, Update } from "@/lib/data";
@@ -242,8 +242,25 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
     const w = pop.offsetWidth;
     const left = Math.min(Math.max(c.left + c.width / 2 - w / 2, g.left), Math.max(g.left, g.right - w));
     pop.style.left = `${Math.round(left - c.left)}px`;
+    pop.style.right = "auto";
     pop.style.setProperty("--pop-ox", `${Math.round(c.left + c.width / 2 - left)}px`);
   }
+
+  // A placement is only right for the current width: on resize, put every pop-up back to
+  // its unplaced position (extending left), which never widens the page.
+  useEffect(() => {
+    const reset = () => {
+      for (const card of cards.current) {
+        const pop = card?.querySelector<HTMLElement>(".tbox-pop");
+        if (pop) {
+          pop.style.left = "";
+          pop.style.right = "";
+        }
+      }
+    };
+    window.addEventListener("resize", reset);
+    return () => window.removeEventListener("resize", reset);
+  }, []);
 
   const close = () => dlg.current?.close();
   const area = open === null ? null : AREAS[open];

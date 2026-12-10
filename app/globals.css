@@ -900,7 +900,8 @@ textarea:focus-visible {
 .tbox-pop {
   position: absolute;
   top: -16px;
-  left: 0;
+  /* Until it is first placed, it extends to the left, which never widens the page */
+  right: 0;
   z-index: 4;
   width: min(470px, calc(100vw - 32px));
   padding: 16px 20px 16px;
