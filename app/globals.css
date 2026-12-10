@@ -884,123 +884,17 @@ textarea:focus-visible {
   position: relative;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
-/* Pointing at a box lifts it; a near-square card then pops up over it (below) */
+/* Pointing at a box lifts it; resting on it opens its full view (see TopicExplorer) */
 .tbox:hover,
 .tbox:has(:focus-visible) {
   z-index: 3;
   border-color: #c9d9d9;
-  box-shadow: 0 10px 24px rgba(35, 39, 46, 0.1);
+  box-shadow: 0 12px 28px rgba(35, 39, 46, 0.12);
+  transform: translateY(-3px);
 }
-.tbox {
-  perspective: 1400px;
-}
-/* The pop-up: figure and chart beside the latest news, springing out of the card in 3D.
-   JavaScript sets its left edge (kept inside the row of boxes) and --pop-ox, the card's
-   centre, so it grows out of the card that is pointed at. */
-.tbox-pop {
-  position: absolute;
-  top: -16px;
-  /* Until it is first placed, it extends to the left, which never widens the page */
-  right: 0;
-  z-index: 4;
-  width: min(470px, calc(100vw - 32px));
-  padding: 16px 20px 16px;
-  background: var(--card);
-  border: 1px solid #d5e0e0;
-  border-top: 4px solid var(--pop-accent, var(--accent));
-  border-radius: 18px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 1px 2px rgba(35, 39, 46, 0.06),
-    0 12px 24px rgba(35, 39, 46, 0.12),
-    0 34px 70px rgba(35, 39, 46, 0.26);
-  cursor: pointer;
-  transform-origin: var(--pop-ox, 50%) 30%;
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(14px) scale(0.86) rotateX(14deg);
-  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0s linear 0.14s;
-}
-@media (hover: hover) {
-  .tbox:hover .tbox-pop {
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(-6px) scale(1) rotateX(0deg);
-    /* A short pause first, so sweeping the pointer across the row does not flash them */
-    transition: opacity 0.2s ease 0.12s, transform 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.22) 0.12s,
-      visibility 0s linear 0.12s;
-  }
-}
-.tbox-pop .tbox-head {
-  min-height: 0;
-}
-.tpop-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 18px;
-  margin-top: 14px;
-}
-.tpop-fig {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.tpop-news {
-  border-left: 1px solid var(--line);
-  padding-left: 18px;
-}
-.tpop-news .tbox-sub {
-  margin-bottom: 8px;
-}
-.tbox-news {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-}
-.tbox-news li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.tbox-headline {
-  font-size: 13px;
-  line-height: 1.4;
-  font-weight: 600;
-  color: var(--ink);
-  text-decoration: none;
-}
-a.tbox-headline:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
-.tpop-foot {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.tpop-foot .tbox-more {
-  margin-top: 0;
-}
-.tpop-hint {
-  font-size: 12px;
-  color: var(--muted);
-}
-@media (max-width: 520px) {
-  .tpop-grid {
-    grid-template-columns: 1fr;
-  }
-  .tpop-news {
-    border-left: 0;
-    padding-left: 0;
+@media (hover: none) {
+  .tbox:hover {
+    transform: none;
   }
 }
 .tbox-open {
@@ -1033,13 +927,10 @@ a.tbox-headline:hover {
   z-index: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tbox,
-  .tbox-pop,
-  .tbox:hover .tbox-pop {
+  .tbox {
     transition: none;
   }
-  .tbox-pop,
-  .tbox:hover .tbox-pop {
+  .tbox:hover {
     transform: none;
   }
 }

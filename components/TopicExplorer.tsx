@@ -201,15 +201,15 @@ function OpenView({ area, data, onClose, onGo }: {
 }
 
 // The five topic areas. Each card is short: the key figure, a small chart and its source.
-// Pressing a card enlarges it into an open view with a larger chart to explore, the latest
-// news and a link to every update in that area.
+// Pointing at a card (resting on it briefly) or pressing it enlarges it into an open view with
+// a larger chart to explore, the latest news and a link to every update in that area.
 export function TopicExplorer({ items }: { items: AreaData[] }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const cards = useRef<(HTMLElement | null)[]>([]);
-  const grid = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<number | null>(null);
 
   function show(i: number) {
+    cancelHover();
     const d = dlg.current;
     if (!d) return;
     // Render the chosen area first, so the dialog has its real size when it opens.
@@ -230,37 +230,46 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
     }
   }
 
-  // Place a card's pop-up centred on the card, but kept inside the row of boxes, and make it
-  // grow out of the card's centre.
-  function place(i: number) {
-    const card = cards.current[i];
-    const pop = card?.querySelector<HTMLElement>(".tbox-pop");
-    const row = grid.current;
-    if (!card || !pop || !row) return;
-    const c = card.getBoundingClientRect();
-    const g = row.getBoundingClientRect();
-    const w = pop.offsetWidth;
-    const left = Math.min(Math.max(c.left + c.width / 2 - w / 2, g.left), Math.max(g.left, g.right - w));
-    pop.style.left = `${Math.round(left - c.left)}px`;
-    pop.style.right = "auto";
-    pop.style.setProperty("--pop-ox", `${Math.round(c.left + c.width / 2 - left)}px`);
-  }
+  // Pointing at a card (with a mouse) opens its full view after a short pause, so sweeping
+  // the pointer across the page does not open it by accident. After the view is closed, the
+  // card under the pointer stays quiet until the pointer leaves it, so it does not reopen.
+  const hoverTimer = useRef<number | null>(null);
+  const quiet = useRef<number | null>(null);
+  const lastPoint = useRef<{ x: number; y: number } | null>(null);
+  const openedBy = useRef<number | null>(null);
 
-  // A placement is only right for the current width: on resize, put every pop-up back to
-  // its unplaced position (extending left), which never widens the page.
-  useEffect(() => {
-    const reset = () => {
-      for (const card of cards.current) {
-        const pop = card?.querySelector<HTMLElement>(".tbox-pop");
-        if (pop) {
-          pop.style.left = "";
-          pop.style.right = "";
-        }
-      }
-    };
-    window.addEventListener("resize", reset);
-    return () => window.removeEventListener("resize", reset);
-  }, []);
+  function cancelHover() {
+    if (hoverTimer.current !== null) {
+      window.clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+    }
+  }
+  function hoverIn(i: number) {
+    if (!window.matchMedia("(hover: hover)").matches || quiet.current === i) return;
+    cancelHover();
+    hoverTimer.current = window.setTimeout(() => {
+      hoverTimer.current = null;
+      openedBy.current = i;
+      show(i);
+    }, 450);
+  }
+  function hoverOut(i: number) {
+    cancelHover();
+    if (quiet.current === i) quiet.current = null;
+  }
+  function closed() {
+    setOpen(null);
+    const p = lastPoint.current;
+    const fallback = openedBy.current;
+    lastPoint.current = null;
+    openedBy.current = null;
+    requestAnimationFrame(() => {
+      const el = p ? document.elementFromPoint(p.x, p.y)?.closest<HTMLElement>(".tbox") : null;
+      const idx = el ? cards.current.indexOf(el) : -1;
+      quiet.current = idx >= 0 ? idx : p ? null : fallback;
+    });
+  }
+  useEffect(() => cancelHover, []);
 
   const close = () => dlg.current?.close();
   const area = open === null ? null : AREAS[open];
@@ -268,7 +277,7 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
 
   return (
     <>
-      <div className="tboxes" ref={grid}>
+      <div className="tboxes">
         {AREAS.map((a, i) => {
           const d = items.find((x) => x.key === a.key);
           const chart = d?.chart ?? null;
@@ -280,7 +289,8 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
               }}
               className="card tbox"
               aria-labelledby={`box-${a.key}`}
-              onMouseEnter={() => place(i)}
+              onMouseEnter={() => hoverIn(i)}
+              onMouseLeave={() => hoverOut(i)}
             >
               <header className="tbox-head">
                 <span className="ico" style={{ background: a.bg, color: a.fg }}>
@@ -320,91 +330,6 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
                 See more for latest<span className="sr-only"> {a.name} news</span>{" "}
                 <span aria-hidden="true">→</span>
               </Link>
-
-              {/* Pointer only: while the card is pointed at, a near-square card pops up over it
-                  with the figure and chart beside the latest news. Keyboard and screen-reader
-                  users get the same content from the open view, so this copy is hidden from
-                  them and its links are left out of the tab order. Pressing it opens the area. */}
-              {d && d.updates.length > 0 ? (
-                <div
-                  className="tbox-pop"
-                  aria-hidden="true"
-                  style={{ "--pop-accent": a.fg } as React.CSSProperties}
-                  onClick={(e) => {
-                    if (!(e.target as HTMLElement).closest("a")) show(i);
-                  }}
-                >
-                  <div className="tbox-head">
-                    <span className="ico" style={{ background: a.bg, color: a.fg }}>
-                      <TopicIcon area={a.key} size={20} />
-                    </span>
-                    <span className="tbox-name">{a.name}</span>
-                    <svg className="tbox-expand" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                      stroke="currentColor" strokeWidth="2">
-                      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                    </svg>
-                  </div>
-                  <div className="tpop-grid">
-                    <div className="tpop-fig">
-                      {chart ? (
-                        <>
-                          <div className="tbox-stat">
-                            <span className="tbox-value">{chart.value}</span>
-                            <span className="tbox-vlabel">{chart.value_label}</span>
-                          </div>
-                          <MiniChart chart={chart} color={a.fg} />
-                          {chart.source_name ? (
-                            <p className="tbox-src">
-                              Source:{" "}
-                              {safeUrl(chart.source_url ?? undefined) ? (
-                                <a href={safeUrl(chart.source_url ?? undefined)!} tabIndex={-1}
-                                  rel="noopener noreferrer" target="_blank">
-                                  {chart.source_name}
-                                </a>
-                              ) : (
-                                chart.source_name
-                              )}
-                            </p>
-                          ) : null}
-                        </>
-                      ) : null}
-                    </div>
-                    <div className="tpop-news">
-                      <p className="tbox-sub">Latest news</p>
-                      <ol className="tbox-news">
-                        {d.updates.map((u, j) => {
-                          const href = safeUrl(u.source_url ?? undefined);
-                          return (
-                            <li key={`${u.date}-${j}`}>
-                              <span className="tbox-meta">
-                                <time dateTime={u.date} className="tbox-date">
-                                  {dayMonth(u.date)}
-                                </time>
-                                {u.source_name ? <span>·</span> : null}
-                                {u.source_name ? <span className="tbox-outlet">{u.source_name}</span> : null}
-                              </span>
-                              {href ? (
-                                <a href={href} className="tbox-headline" tabIndex={-1}
-                                  rel="noopener noreferrer" target="_blank">
-                                  {u.headline}
-                                </a>
-                              ) : (
-                                <span className="tbox-headline">{u.headline}</span>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ol>
-                    </div>
-                  </div>
-                  <div className="tpop-foot">
-                    <Link href={`/updates/${a.key}`} className="tbox-more" tabIndex={-1}>
-                      See more for latest →
-                    </Link>
-                    <span className="tpop-hint">Click for the full view</span>
-                  </div>
-                </div>
-              ) : null}
             </article>
           );
         })}
@@ -414,7 +339,10 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
         ref={dlg}
         className="tdlg"
         aria-labelledby="tdlg-title"
-        onClose={() => setOpen(null)}
+        onClose={closed}
+        onPointerMove={(e) => {
+          lastPoint.current = { x: e.clientX, y: e.clientY };
+        }}
         onClick={(e) => {
           // A click on the dimmed backdrop (the dialog element itself) closes it.
           if (e.target === e.currentTarget) close();
