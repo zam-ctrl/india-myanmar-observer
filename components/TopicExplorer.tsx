@@ -206,6 +206,7 @@ function OpenView({ area, data, onClose, onGo }: {
 export function TopicExplorer({ items }: { items: AreaData[] }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const cards = useRef<(HTMLElement | null)[]>([]);
+  const grid = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<number | null>(null);
 
   function show(i: number) {
@@ -229,13 +230,28 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
     }
   }
 
+  // Place a card's pop-up centred on the card, but kept inside the row of boxes, and make it
+  // grow out of the card's centre.
+  function place(i: number) {
+    const card = cards.current[i];
+    const pop = card?.querySelector<HTMLElement>(".tbox-pop");
+    const row = grid.current;
+    if (!card || !pop || !row) return;
+    const c = card.getBoundingClientRect();
+    const g = row.getBoundingClientRect();
+    const w = pop.offsetWidth;
+    const left = Math.min(Math.max(c.left + c.width / 2 - w / 2, g.left), Math.max(g.left, g.right - w));
+    pop.style.left = `${Math.round(left - c.left)}px`;
+    pop.style.setProperty("--pop-ox", `${Math.round(c.left + c.width / 2 - left)}px`);
+  }
+
   const close = () => dlg.current?.close();
   const area = open === null ? null : AREAS[open];
   const data = area ? items.find((d) => d.key === area.key) : undefined;
 
   return (
     <>
-      <div className="tboxes">
+      <div className="tboxes" ref={grid}>
         {AREAS.map((a, i) => {
           const d = items.find((x) => x.key === a.key);
           const chart = d?.chart ?? null;
@@ -247,6 +263,7 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
               }}
               className="card tbox"
               aria-labelledby={`box-${a.key}`}
+              onMouseEnter={() => place(i)}
             >
               <header className="tbox-head">
                 <span className="ico" style={{ background: a.bg, color: a.fg }}>
@@ -287,38 +304,89 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
                 <span aria-hidden="true">→</span>
               </Link>
 
-              {/* Revealed below the card while it is pointed at (or tabbed into): the
-                  latest news, so it can be read without opening the area. */}
+              {/* Pointer only: while the card is pointed at, a near-square card pops up over it
+                  with the figure and chart beside the latest news. Keyboard and screen-reader
+                  users get the same content from the open view, so this copy is hidden from
+                  them and its links are left out of the tab order. Pressing it opens the area. */}
               {d && d.updates.length > 0 ? (
-                <section className="tbox-latest" aria-labelledby={`latest-${a.key}`}>
-                  <h4 id={`latest-${a.key}`} className="tbox-sub">
-                    Latest news<span className="sr-only">: {a.name}</span>
-                  </h4>
-                  <ol className="tbox-news">
-                    {d.updates.map((u, j) => {
-                      const href = safeUrl(u.source_url ?? undefined);
-                      return (
-                        <li key={`${u.date}-${j}`}>
-                          <span className="tbox-meta">
-                            <time dateTime={u.date} className="tbox-date">
-                              {dayMonth(u.date)}
-                            </time>
-                            {u.source_name ? <span aria-hidden="true">·</span> : null}
-                            {u.source_name ? <span className="tbox-outlet">{u.source_name}</span> : null}
-                          </span>
-                          {href ? (
-                            <a href={href} className="tbox-headline" rel="noopener noreferrer" target="_blank">
-                              {u.headline}
-                              <span className="sr-only"> (opens the original report)</span>
-                            </a>
-                          ) : (
-                            <span className="tbox-headline">{u.headline}</span>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </section>
+                <div
+                  className="tbox-pop"
+                  aria-hidden="true"
+                  style={{ "--pop-accent": a.fg } as React.CSSProperties}
+                  onClick={(e) => {
+                    if (!(e.target as HTMLElement).closest("a")) show(i);
+                  }}
+                >
+                  <div className="tbox-head">
+                    <span className="ico" style={{ background: a.bg, color: a.fg }}>
+                      <TopicIcon area={a.key} size={20} />
+                    </span>
+                    <span className="tbox-name">{a.name}</span>
+                    <svg className="tbox-expand" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" strokeWidth="2">
+                      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                    </svg>
+                  </div>
+                  <div className="tpop-grid">
+                    <div className="tpop-fig">
+                      {chart ? (
+                        <>
+                          <div className="tbox-stat">
+                            <span className="tbox-value">{chart.value}</span>
+                            <span className="tbox-vlabel">{chart.value_label}</span>
+                          </div>
+                          <MiniChart chart={chart} color={a.fg} />
+                          {chart.source_name ? (
+                            <p className="tbox-src">
+                              Source:{" "}
+                              {safeUrl(chart.source_url ?? undefined) ? (
+                                <a href={safeUrl(chart.source_url ?? undefined)!} tabIndex={-1}
+                                  rel="noopener noreferrer" target="_blank">
+                                  {chart.source_name}
+                                </a>
+                              ) : (
+                                chart.source_name
+                              )}
+                            </p>
+                          ) : null}
+                        </>
+                      ) : null}
+                    </div>
+                    <div className="tpop-news">
+                      <p className="tbox-sub">Latest news</p>
+                      <ol className="tbox-news">
+                        {d.updates.map((u, j) => {
+                          const href = safeUrl(u.source_url ?? undefined);
+                          return (
+                            <li key={`${u.date}-${j}`}>
+                              <span className="tbox-meta">
+                                <time dateTime={u.date} className="tbox-date">
+                                  {dayMonth(u.date)}
+                                </time>
+                                {u.source_name ? <span>·</span> : null}
+                                {u.source_name ? <span className="tbox-outlet">{u.source_name}</span> : null}
+                              </span>
+                              {href ? (
+                                <a href={href} className="tbox-headline" tabIndex={-1}
+                                  rel="noopener noreferrer" target="_blank">
+                                  {u.headline}
+                                </a>
+                              ) : (
+                                <span className="tbox-headline">{u.headline}</span>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </div>
+                  </div>
+                  <div className="tpop-foot">
+                    <Link href={`/updates/${a.key}`} className="tbox-more" tabIndex={-1}>
+                      See more for latest →
+                    </Link>
+                    <span className="tpop-hint">Click for the full view</span>
+                  </div>
+                </div>
               ) : null}
             </article>
           );
