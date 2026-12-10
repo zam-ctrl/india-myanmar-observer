@@ -286,6 +286,40 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
                 See more for latest<span className="sr-only"> {a.name} news</span>{" "}
                 <span aria-hidden="true">→</span>
               </Link>
+
+              {/* Revealed below the card while it is pointed at (or tabbed into): the
+                  latest news, so it can be read without opening the area. */}
+              {d && d.updates.length > 0 ? (
+                <section className="tbox-latest" aria-labelledby={`latest-${a.key}`}>
+                  <h4 id={`latest-${a.key}`} className="tbox-sub">
+                    Latest news<span className="sr-only">: {a.name}</span>
+                  </h4>
+                  <ol className="tbox-news">
+                    {d.updates.map((u, j) => {
+                      const href = safeUrl(u.source_url ?? undefined);
+                      return (
+                        <li key={`${u.date}-${j}`}>
+                          <span className="tbox-meta">
+                            <time dateTime={u.date} className="tbox-date">
+                              {dayMonth(u.date)}
+                            </time>
+                            {u.source_name ? <span aria-hidden="true">·</span> : null}
+                            {u.source_name ? <span className="tbox-outlet">{u.source_name}</span> : null}
+                          </span>
+                          {href ? (
+                            <a href={href} className="tbox-headline" rel="noopener noreferrer" target="_blank">
+                              {u.headline}
+                              <span className="sr-only"> (opens the original report)</span>
+                            </a>
+                          ) : (
+                            <span className="tbox-headline">{u.headline}</span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </section>
+              ) : null}
             </article>
           );
         })}

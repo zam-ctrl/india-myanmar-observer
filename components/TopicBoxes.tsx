@@ -2,8 +2,8 @@ import { AREAS } from "@/lib/areas";
 import { getLatestUpdates, getTopicCharts } from "@/lib/data";
 import { TopicExplorer, type AreaData } from "./TopicExplorer";
 
-// The open view of each area lists this many of its latest updates; "See more for latest"
-// leads to the full list on /updates/<area>. The cards themselves show no news.
+// Each area's latest updates, this many: shown below a card while it is pointed at, and in
+// the open view. "See more for latest" leads to the full list on /updates/<area>.
 const PER_AREA = 3;
 
 export async function TopicBoxes() {
