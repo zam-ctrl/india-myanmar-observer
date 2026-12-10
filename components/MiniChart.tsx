@@ -9,6 +9,13 @@ function fmt(n: number): string {
   return n.toLocaleString("en-GB", { maximumFractionDigits: 2 });
 }
 
+// Column labels in a small box: 10,000 and above are shortened (87,800 → 87.8K) so they fit
+// over narrow columns. The tooltip and the hidden table keep the full number.
+const compact = new Intl.NumberFormat("en-GB", { notation: "compact", maximumFractionDigits: 1 });
+function short(n: number): string {
+  return Math.abs(n) >= 10000 ? compact.format(n) : fmt(n);
+}
+
 function DataTable({ chart }: { chart: TopicChart }) {
   // A table will not shrink to the 1px of .sr-only, so the wrapper is what gets hidden and clipped.
   return (
@@ -77,7 +84,7 @@ export function MiniChart({ chart, color }: { chart: TopicChart; color: string }
             className={`mcol${i === 0 || i === last ? " mcol-labelled" : ""}`}
             title={`${p.label}: ${fmt(p.value)}${unit}${p.note ? ` (${p.note})` : ""}`}
           >
-            <span className="mcol-val">{fmt(p.value)}</span>
+            <span className="mcol-val">{short(p.value)}</span>
             <span
               className="mcol-bar"
               style={{ height: `${Math.max(3, (p.value / max) * 100)}%`, background: color }}

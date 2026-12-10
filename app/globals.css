@@ -776,6 +776,8 @@ textarea:focus-visible {
     display: grid;
     grid-row: span 5;
     grid-template-rows: subgrid;
+    /* One column exactly as wide as the box, so long chart labels never widen it */
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 12px;
   }
   .tbox-empty {
@@ -880,12 +882,20 @@ textarea:focus-visible {
    The source and "See more" links sit above that layer and keep working on their own. */
 .tbox {
   position: relative;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
-.tbox:hover {
+/* Pointing at a box (or tabbing to it) enlarges it above its neighbours */
+.tbox:hover,
+.tbox:has(.tbox-open:focus-visible) {
+  z-index: 2;
   border-color: #c9d9d9;
-  box-shadow: 0 8px 22px rgba(35, 39, 46, 0.08);
-  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(35, 39, 46, 0.16);
+  transform: translateY(-4px) scale(1.06);
+}
+@media (hover: none) {
+  .tbox:hover {
+    transform: none;
+  }
 }
 .tbox-open {
   all: unset;
@@ -917,10 +927,8 @@ textarea:focus-visible {
   z-index: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tbox,
-  .tbox:hover {
+  .tbox {
     transition: none;
-    transform: none;
   }
 }
 
@@ -1363,6 +1371,13 @@ a.tdlg-headline:hover {
 .mcol-labelled .mcol-val,
 .mcol:hover .mcol-val {
   visibility: visible;
+}
+/* Keep the first and last labels inside the chart when columns are narrow */
+.mcol:first-child .mcol-val {
+  align-self: flex-start;
+}
+.mcol:last-child .mcol-val {
+  align-self: flex-end;
 }
 .maxis {
   display: flex;
