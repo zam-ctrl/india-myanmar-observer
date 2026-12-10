@@ -59,11 +59,11 @@ export function StatusIcon({ status, size = 14 }: { status: CrossingStatus; size
   }
 }
 
-export function StatusBadge({ status }: { status: CrossingStatus }) {
+export function StatusBadge({ status, small = false }: { status: CrossingStatus; small?: boolean }) {
   const s = normaliseStatus(status);
   return (
-    <span className={`chip st-${s}`}>
-      <StatusIcon status={s} />
+    <span className={`chip st-${s}${small ? " chip-sm" : ""}`}>
+      <StatusIcon status={s} size={small ? 12 : 14} />
       {STATUS_LABELS[s]}
     </span>
   );

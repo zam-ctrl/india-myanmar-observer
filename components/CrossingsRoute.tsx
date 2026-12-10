@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { CrossingStatus } from "@/lib/data";
-import { StatusIcon, StatusNode, STATUS_KEY, STATUS_LABELS } from "./StatusBadge";
+import { StatusBadge, StatusIcon, StatusNode, STATUS_KEY, STATUS_LABELS } from "./StatusBadge";
 
 // One crossing, prepared on the server (dates formatted there, links checked).
 export type RouteStop = {
@@ -53,28 +53,28 @@ export function CrossingsRoute({ stops }: { stops: RouteStop[] }) {
             <div className="stop-text">
               <div className="stop-name">{c.name}</div>
               <div className="small muted">{c.place}</div>
-              <div className={`stop-status tx-${c.status}`}>
-                {STATUS_LABELS[c.status]}
-                {c.status !== "unknown" && c.checked ? (
-                  <span className="muted" style={{ fontWeight: 400 }}>
-                    {" "}
-                    · {c.checked}
-                    {c.sourceName ? (
-                      <>
-                        {" · "}
-                        {c.sourceHref ? (
-                          <a href={c.sourceHref} rel="noopener noreferrer" target="_blank">
-                            {c.sourceName}
-                          </a>
-                        ) : (
-                          c.sourceName
-                        )}
-                      </>
-                    ) : null}
-                  </span>
-                ) : null}
+              {/* The status chip, the same as in the key below, beside the message. */}
+              <div className="stop-status">
+                <StatusBadge status={c.status} small />
+                {c.note ? <p className="stop-note">{c.note}</p> : null}
               </div>
-              {c.note ? <div className="stop-note">{c.note}</div> : null}
+              {c.status !== "unknown" && c.checked ? (
+                <div className="stop-checked small muted">
+                  Checked {c.checked}
+                  {c.sourceName ? (
+                    <>
+                      {" · "}
+                      {c.sourceHref ? (
+                        <a href={c.sourceHref} rel="noopener noreferrer" target="_blank">
+                          {c.sourceName}
+                        </a>
+                      ) : (
+                        c.sourceName
+                      )}
+                    </>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           </li>
         ))}
