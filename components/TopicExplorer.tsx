@@ -392,15 +392,31 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [peekShown]);
   useEffect(() => {
-    // Where the pointer is, page-wide, for deciding which card is under it after a close.
+    // Follow the pointer page-wide. While the in-place view is open, the view shrinks back
+    // once the pointer is off it (judged by position, which also works when the view grew
+    // under a pointer that had not moved yet). The position also tells which card is under
+    // the pointer after a close.
     const onMove = (e: PointerEvent) => {
-      point.current = { x: e.clientX, y: e.clientY };
+      const x = e.clientX;
+      const y = e.clientY;
+      point.current = { x, y };
+      const el = peekEl.current;
+      if (!el || !peekOpen.current) return;
+      const r = el.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+        clear(leaveTimer);
+      } else if (leaveTimer.current === null) {
+        clear(tabTimer);
+        leaveTimer.current = window.setTimeout(() => closePeek(false), LEAVE_GRACE);
+      }
     };
     document.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       document.removeEventListener("pointermove", onMove);
       [hoverTimer, leaveTimer, tabTimer].forEach(clear);
     };
+    // closePeek only touches refs and state setters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // After the dialog closes, the card under the pointer stays quiet until the pointer leaves.
@@ -495,12 +511,6 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
             className="tpeek"
             role="region"
             aria-labelledby="tpeek-title"
-            onMouseEnter={() => clear(leaveTimer)}
-            onMouseLeave={() => {
-              clear(leaveTimer);
-              clear(tabTimer);
-              leaveTimer.current = window.setTimeout(() => closePeek(false), LEAVE_GRACE);
-            }}
           >
             <OpenView
               peek
