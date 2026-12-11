@@ -342,9 +342,11 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
       { duration: 170, easing: "cubic-bezier(0.4, 0, 0.7, 1)", fill: "forwards" },
     );
     anim.current = a;
-    a.onfinish = () => {
+    const done = () => {
       if (!peekOpen.current) setPeek(null);
     };
+    a.onfinish = done;
+    window.setTimeout(done, 240); // in case the browser is slow to run the animation
   }
 
   function switchPeek(i: number) {
@@ -389,12 +391,17 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
     // closePeek only touches refs and state setters
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [peekShown]);
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    // Where the pointer is, page-wide, for deciding which card is under it after a close.
+    const onMove = (e: PointerEvent) => {
+      point.current = { x: e.clientX, y: e.clientY };
+    };
+    document.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      document.removeEventListener("pointermove", onMove);
       [hoverTimer, leaveTimer, tabTimer].forEach(clear);
-    },
-    [],
-  );
+    };
+  }, []);
 
   // After the dialog closes, the card under the pointer stays quiet until the pointer leaves.
   const lastPoint = useRef<{ x: number; y: number } | null>(null);
@@ -493,9 +500,6 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
               clear(leaveTimer);
               clear(tabTimer);
               leaveTimer.current = window.setTimeout(() => closePeek(false), LEAVE_GRACE);
-            }}
-            onPointerMove={(e) => {
-              point.current = { x: e.clientX, y: e.clientY };
             }}
           >
             <OpenView
