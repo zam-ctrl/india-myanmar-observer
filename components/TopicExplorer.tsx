@@ -410,9 +410,14 @@ export function TopicExplorer({ items }: { items: AreaData[] }) {
         leaveTimer.current = window.setTimeout(() => closePeek(false), LEAVE_GRACE);
       }
     };
+    const onPress = (e: PointerEvent) => {
+      point.current = { x: e.clientX, y: e.clientY };
+    };
     document.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerdown", onPress, { capture: true, passive: true });
     return () => {
       document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerdown", onPress, { capture: true });
       [hoverTimer, leaveTimer, tabTimer].forEach(clear);
     };
     // closePeek only touches refs and state setters
